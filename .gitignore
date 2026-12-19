@@ -1,0 +1,14 @@
+# SwiftPM & Xcode build artifacts
+.build/
+.swiftpm/
+build/
+*.xcodeproj
+*.xcworkspace
+DerivedData/
+
+# macOS metadata
+.DS_Store
+._*
+
+# Heavy binary deliverables (distributed via GitHub Releases v1.0.0)
+deliverables/
