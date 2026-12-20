@@ -117,7 +117,7 @@ Sources/LumaRing/
 
 ## Установка
 
-### Готовая сборка (macOS 14+ Apple Silicon / Intel)
+### Готовая сборка (macOS 14+ Apple Silicon)
 1. Скачайте [**RingoRing.dmg**](https://github.com/mastermoskva/RingoRing/releases/download/v1.0.0/RingoRing.dmg) со страницы релизов.
 2. Перетащите **RingoRing.app** в папку **Программы (Applications)**.
 3. При первом запуске выдайте разрешение **Универсальный доступ (Accessibility)** в *Системные настройки → Конфиденциальность и безопасность* для работы глобальных жестов `Drag + ⌥` и `⌥ + ⌘`.
