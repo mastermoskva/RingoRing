@@ -118,9 +118,9 @@ Sources/LumaRing/
 ## Установка
 
 ### Готовая сборка (macOS 14+ Apple Silicon)
-1. Скачайте [**RingoRing.dmg**](https://github.com/mastermoskva/RingoRing/releases/download/v1.0.0/RingoRing.dmg) со страницы релизов.
-2. Перетащите **RingoRing.app** в папку **Программы (Applications)**.
-3. При первом запуске выдайте разрешение **Универсальный доступ (Accessibility)** в *Системные настройки → Конфиденциальность и безопасность* для работы глобальных жестов `Drag + ⌥` и `⌥ + ⌘`.
+1. Скачай [**RingoRing.dmg**](https://github.com/mastermoskva/RingoRing/releases/download/v1.0.0/RingoRing.dmg) со страницы релизов.
+2. Перетащи **RingoRing.app** в папку **Программы (Applications)**.
+3. При первом запуске выдай разрешение **Универсальный доступ (Accessibility)** в *Системные настройки → Конфиденциальность и безопасность* для работы глобальных жестов `Drag + ⌥` и `⌥ + ⌘`.
 4. *(Опционально)* Для ускоренного видео/аудио-пайплайна рекомендуется `brew install ffmpeg` (при отсутствии `ffmpeg` приложение автоматически использует нативный `AVFoundation`).
 
 ---

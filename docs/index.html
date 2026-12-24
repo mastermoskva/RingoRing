@@ -36,9 +36,9 @@
     a { color: inherit; text-decoration: none; }
 
     .wrap {
-      max-width: 900px;
+      max-width: 960px;
       margin: 0 auto;
-      padding: 0 22px;
+      padding: 0 24px;
     }
 
     /* Minimal Topbar */
@@ -106,11 +106,12 @@
       -webkit-text-fill-color: transparent;
     }
     .subtitle {
-      max-width: 560px;
+      max-width: 860px;
       margin: 0 auto 28px;
-      font-size: clamp(16px, 2.2vw, 18.5px);
+      font-size: clamp(16px, 2.1vw, 18.5px);
       color: var(--muted);
       font-weight: 400;
+      text-wrap: balance;
     }
     kbd {
       font-family: "SF Mono", ui-monospace, Menlo, monospace;
@@ -181,19 +182,8 @@
       display: block;
       aspect-ratio: 16 / 9;
       background: #0d0e13;
+      pointer-events: none;
     }
-    .demo-caption {
-      margin-top: 14px;
-      text-align: center;
-      font-size: 13.5px;
-      color: var(--subtle);
-    }
-    .demo-caption a {
-      color: var(--muted);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-    .demo-caption a:hover { color: var(--text); }
 
     /* Compact 3 Highlights */
     .highlights {
@@ -275,7 +265,7 @@
         <img class="app-icon" src="assets/AppMascot.png" alt="Логотип RingoRing" />
         <h1>RingoRing</h1>
         <p class="subtitle">
-          Нативное радиальное меню для macOS прямо под курсором. Потяните любой файл и нажмите <kbd>⌥ Option</kbd> — или откройте быстрые утилиты через <kbd>⌥</kbd> + <kbd>⌘</kbd>.
+          Нативное радиальное меню для macOS прямо под курсором. Потяни любой файл и нажми <kbd>⌥ Option</kbd> — или открой быстрые утилиты через <kbd>⌥</kbd> + <kbd>⌘</kbd>.
         </p>
 
         <div class="actions">
@@ -292,15 +282,10 @@
 
       <section class="demo-section" aria-label="Видеодемонстрация">
         <div class="video-frame">
-          <video autoplay muted loop playsinline controls preload="metadata" poster="assets/demo_poster.jpg">
+          <video autoplay muted loop playsinline disablepictureinpicture preload="auto" poster="assets/demo_poster.jpg">
             <source src="assets/demo.mp4" type="video/mp4" />
           </video>
         </div>
-        <p class="demo-caption">
-          Фрагмент демонстрации ·
-          <a href="https://github.com/mastermoskva/RingoRing/releases/download/v1.0.0/RingoRing_Promo.mp4" target="_blank" rel="noopener">Полное видео (1080p 60fps)</a> ·
-          <a href="https://github.com/mastermoskva/RingoRing/releases/download/v1.0.0/RingoRing_Presentation.pdf" target="_blank" rel="noopener">Презентация PDF</a>
-        </p>
       </section>
 
       <section class="highlights" aria-label="Основные возможности">
@@ -325,7 +310,7 @@
     </main>
 
     <footer>
-      <span>RingoRing · Сделано для macOS · MIT License</span>
+      <span>Мартынов Илья, все права защищены</span>
       <div class="footer-links">
         <a href="https://github.com/mastermoskva/RingoRing" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/mastermoskva/RingoRing/releases/tag/v1.0.0" target="_blank" rel="noopener">Релиз v1.0.0</a>
