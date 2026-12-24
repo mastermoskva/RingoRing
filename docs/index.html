@@ -3,31 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RingoRing — Нативное радиальное меню для macOS</title>
-  <meta name="description" content="RingoRing — нативная macOS-утилита на Swift, SwiftUI и AppKit с контекстным радиальным меню под курсором, 55+ локальными инструментами и 0.0% CPU в простое." />
+  <title>RingoRing — Радиальное меню для macOS</title>
+  <meta name="description" content="RingoRing — нативная macOS-утилита с контекстным радиальным меню прямо под курсором. 55+ локальных инструментов для файлов, медиа и Mac." />
   <link rel="icon" type="image/png" href="assets/AppMascot.png" />
   <style>
     :root {
-      --bg: #07080b;
-      --bg-elev: #11131a;
-      --bg-card: rgba(255, 255, 255, 0.045);
-      --border: rgba(255, 255, 255, 0.11);
+      --bg: #08090c;
+      --surface: rgba(255, 255, 255, 0.04);
+      --surface-hover: rgba(255, 255, 255, 0.075);
+      --border: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.18);
       --text: #f5f5f7;
-      --muted: #a1a1aa;
-      --accent: #f59e0b;
-      --accent-2: #a4f22e;
-      --ice: #74a7ff;
-      --radius: 22px;
-      --max: 1120px;
+      --muted: #9a9aa6;
+      --subtle: #6e6e7a;
+      --amber: #f59e0b;
+      --lime: #a4f22e;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
       background:
-        radial-gradient(900px 540px at 50% -120px, rgba(245, 158, 11, 0.17), transparent 65%),
-        radial-gradient(640px 420px at 85% 22%, rgba(116, 167, 255, 0.11), transparent 65%),
+        radial-gradient(760px 440px at 50% -110px, rgba(245, 158, 11, 0.15), transparent 68%),
         var(--bg);
       color: var(--text);
       line-height: 1.55;
@@ -36,569 +35,303 @@
 
     a { color: inherit; text-decoration: none; }
 
-    /* Top Nav */
-    .nav-wrap {
-      position: sticky;
-      top: 14px;
-      z-index: 40;
-      display: flex;
-      justify-content: center;
-      padding: 0 16px;
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 22px;
     }
-    nav {
+
+    /* Minimal Topbar */
+    .topbar {
       display: flex;
       align-items: center;
-      gap: 24px;
-      padding: 10px 18px;
-      border-radius: 999px;
-      background: rgba(16, 18, 24, 0.78);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      justify-content: space-between;
+      padding: 22px 0;
     }
     .brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 10px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
       font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
     }
-    .brand img { width: 26px; height: 26px; border-radius: 7px; }
-    .nav-links { display: flex; gap: 18px; font-size: 13.5px; color: var(--muted); }
-    .nav-links a:hover { color: var(--text); }
-    .nav-cta {
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+    }
+    .repo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 550;
+      color: var(--muted);
       padding: 7px 14px;
       border-radius: 999px;
-      background: var(--text);
-      color: #09090b;
-      font-size: 13px;
-      font-weight: 600;
-      transition: transform 0.18s ease, opacity 0.18s ease;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
     }
-    .nav-cta:hover { transform: translateY(-1px); opacity: 0.92; }
-
-    .container {
-      max-width: var(--max);
-      margin: 0 auto;
-      padding: 0 24px;
+    .repo-pill:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
     }
 
     /* Hero */
     .hero {
-      padding: 76px 0 48px;
       text-align: center;
+      padding: 46px 0 40px;
     }
-    .hero-icon {
-      width: 112px;
-      height: 112px;
-      border-radius: 26px;
-      margin: 0 auto 24px;
-      box-shadow: 0 22px 60px rgba(245, 158, 11, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.14);
-    }
-    .pill-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(164, 242, 46, 0.10);
-      border: 1px solid rgba(164, 242, 46, 0.28);
-      color: var(--accent-2);
-      font-size: 12.5px;
-      font-weight: 600;
-      margin-bottom: 18px;
+    .app-icon {
+      width: 92px;
+      height: 92px;
+      border-radius: 22px;
+      margin: 0 auto 22px;
+      display: block;
+      box-shadow:
+        0 20px 55px rgba(245, 158, 11, 0.22),
+        0 0 0 1px rgba(255, 255, 255, 0.14);
     }
     h1 {
-      font-size: clamp(40px, 6.2vw, 66px);
+      font-size: clamp(36px, 6vw, 56px);
       font-weight: 700;
       letter-spacing: -0.035em;
       line-height: 1.06;
-      margin-bottom: 18px;
-      background: linear-gradient(180deg, #ffffff 0%, #c8ccd6 100%);
+      margin-bottom: 14px;
+      background: linear-gradient(180deg, #ffffff 10%, #c6c8d2 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .hero-sub {
-      max-width: 680px;
-      margin: 0 auto 30px;
-      font-size: clamp(16px, 2vw, 19px);
+    .subtitle {
+      max-width: 560px;
+      margin: 0 auto 28px;
+      font-size: clamp(16px, 2.2vw, 18.5px);
       color: var(--muted);
+      font-weight: 400;
     }
-    .hero-actions {
+    kbd {
+      font-family: "SF Mono", ui-monospace, Menlo, monospace;
+      font-size: 0.85em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+    }
+
+    /* Buttons */
+    .actions {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 12px;
-      margin-bottom: 42px;
+      margin-bottom: 16px;
     }
     .btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
-      padding: 13px 22px;
-      border-radius: 14px;
+      padding: 13px 24px;
+      border-radius: 999px;
       font-size: 15px;
       font-weight: 600;
-      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      letter-spacing: -0.01em;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
     }
-    .btn:hover { transform: translateY(-2px); }
+    .btn:hover { transform: translateY(-1.5px); }
     .btn-primary {
-      background: linear-gradient(135deg, #f8fafc 0%, #e4e4e7 100%);
+      background: #f5f5f7;
       color: #09090b;
-      box-shadow: 0 12px 30px rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 28px rgba(255, 255, 255, 0.14);
     }
+    .btn-primary:hover { opacity: 0.94; }
     .btn-secondary {
-      background: var(--bg-card);
+      background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
     }
-    .btn-secondary:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.22); }
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
 
-    /* Metrics Strip */
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin: 0 auto 54px;
-      max-width: 880px;
-    }
-    .metric {
-      padding: 18px 16px;
-      border-radius: 18px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      text-align: center;
-    }
-    .metric-val {
-      font-size: 26px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text);
-    }
-    .metric-val.green { color: var(--accent-2); }
-    .metric-val.amber { color: var(--accent); }
-    .metric-lbl { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
-
-    /* Hero Preview Stage */
-    .hero-stage {
-      border-radius: 26px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #0d0f14;
-      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65);
-      max-width: 920px;
-      margin: 0 auto;
-    }
-    .stage-tabs {
-      display: flex;
-      gap: 8px;
-      padding: 14px 16px;
-      background: rgba(255, 255, 255, 0.03);
-      border-bottom: 1px solid var(--border);
-      overflow-x: auto;
-      justify-content: center;
-    }
-    .tab-btn {
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted);
+    .meta {
       font-size: 13px;
-      font-weight: 600;
-      padding: 7px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.16s ease;
-      white-space: nowrap;
+      color: var(--subtle);
     }
-    .tab-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
-    .tab-btn.active {
-      color: #09090b;
-      background: var(--text);
+
+    /* Video Showcase */
+    .demo-section {
+      padding: 18px 0 46px;
     }
-    .stage-img-wrap {
-      padding: 28px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 400px;
-      background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.05), transparent 70%);
+    .video-frame {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #0d0e13;
+      border: 1px solid var(--border);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
     }
-    .stage-img-wrap img {
-      max-width: 100%;
-      max-height: 480px;
-      border-radius: 16px;
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+    .video-frame video {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16 / 9;
+      background: #0d0e13;
     }
-    .stage-caption {
-      margin-top: 16px;
+    .demo-caption {
+      margin-top: 14px;
+      text-align: center;
       font-size: 13.5px;
+      color: var(--subtle);
+    }
+    .demo-caption a {
       color: var(--muted);
-      text-align: center;
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
+    .demo-caption a:hover { color: var(--text); }
 
-    /* Sections */
-    section { padding: 72px 0; }
-    .section-head {
-      text-align: center;
-      max-width: 680px;
-      margin: 0 auto 42px;
-    }
-    .section-head h2 {
-      font-size: clamp(28px, 4vw, 40px);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      margin-bottom: 10px;
-    }
-    .section-head p { color: var(--muted); font-size: 16px; }
-
-    /* Bento Grid */
-    .grid-3 {
+    /* Compact 3 Highlights */
+    .highlights {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 18px;
+      gap: 14px;
+      padding: 8px 0 64px;
     }
     .card {
-      padding: 24px;
-      border-radius: var(--radius);
-      background: var(--bg-card);
+      padding: 22px;
+      border-radius: 20px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      transition: border-color 0.2s ease, transform 0.2s ease;
     }
-    .card:hover {
-      border-color: rgba(255, 255, 255, 0.22);
-      transform: translateY(-2px);
-    }
-    .card-badge {
-      display: inline-block;
-      font-size: 11.5px;
+    .card-kicker {
+      font-size: 12px;
       font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(245, 158, 11, 0.14);
-      color: var(--accent);
-      margin-bottom: 12px;
+      color: var(--amber);
+      margin-bottom: 8px;
+      letter-spacing: 0.01em;
     }
-    .card-badge.ice { background: rgba(116, 167, 255, 0.14); color: var(--ice); }
-    .card-badge.green { background: rgba(164, 242, 46, 0.12); color: var(--accent-2); }
-    .card h3 {
-      font-size: 18px;
+    .card-kicker.lime { color: var(--lime); }
+    .card h2 {
+      font-size: 16.5px;
       font-weight: 650;
       letter-spacing: -0.015em;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
-    .card p { font-size: 14px; color: var(--muted); }
-    .card ul {
-      margin-top: 12px;
-      padding-left: 18px;
-      color: #d4d4d8;
-      font-size: 13.5px;
-      display: grid;
-      gap: 5px;
+    .card p {
+      font-size: 13.8px;
+      color: var(--muted);
+      line-height: 1.5;
     }
 
-    /* Engineering Table */
-    .eng-box {
-      border-radius: var(--radius);
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      overflow: hidden;
-    }
-    .eng-row {
-      display: grid;
-      grid-template-columns: 260px 1fr;
-      gap: 20px;
-      padding: 18px 24px;
-      border-bottom: 1px solid var(--border);
-      align-items: baseline;
-    }
-    .eng-row:last-child { border-bottom: none; }
-    .eng-title { font-weight: 650; font-size: 14.5px; color: var(--text); }
-    .eng-desc { font-size: 14px; color: var(--muted); }
-    code {
-      font-family: "SF Mono", ui-monospace, Menlo, monospace;
-      font-size: 12.5px;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.08);
-      color: #e4e4e7;
-    }
-
-    /* Deliverables */
-    .deliverables {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
-    .deliv-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 22px;
-      border-radius: var(--radius);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
-      border: 1px solid var(--border);
-    }
-    .deliv-card h3 { font-size: 17px; margin-bottom: 6px; }
-    .deliv-card p { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
-
+    /* Footer */
     footer {
       border-top: 1px solid var(--border);
-      padding: 36px 0 56px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 13.5px;
+      padding: 26px 0 42px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--subtle);
     }
-    footer a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .footer-links a:hover { color: var(--text); }
 
-    @media (max-width: 860px) {
-      .metrics { grid-template-columns: repeat(2, 1fr); }
-      .grid-3, .grid-2, .deliverables { grid-template-columns: 1fr; }
-      .eng-row { grid-template-columns: 1fr; gap: 6px; }
-      .nav-links { display: none; }
+    @media (max-width: 720px) {
+      .hero { padding: 28px 0 28px; }
+      .highlights { grid-template-columns: 1fr; }
+      .btn { width: 100%; }
+      footer { justify-content: center; text-align: center; }
     }
   </style>
 </head>
 <body>
-  <div class="nav-wrap">
-    <nav>
+  <div class="wrap">
+    <header class="topbar">
       <a class="brand" href="#">
         <img src="assets/AppMascot.png" alt="RingoRing" />
         <span>RingoRing</span>
       </a>
-      <div class="nav-links">
-        <a href="#preview">Интерфейс</a>
-        <a href="#rings">6 колец</a>
-        <a href="#engineering">Инженерия</a>
-        <a href="#download">Скачать</a>
-      </div>
-      <a class="nav-cta" href="https://github.com/mastermoskva/RingoRing" target="_blank" rel="noopener">GitHub →</a>
-    </nav>
-  </div>
-
-  <main class="container">
-    <header class="hero">
-      <img class="hero-icon" src="assets/AppMascot.png" alt="Иконка RingoRing" />
-      <div>
-        <span class="pill-tag">Swift 5.10 · SwiftUI · AppKit · Zero Dependencies</span>
-      </div>
-      <h1>RingoRing для macOS</h1>
-      <p class="hero-sub">
-        Контекстное радиальное меню прямо под курсором. Потяните любой файл и нажмите <code>⌥ Option</code> — или вызовите системное стартовое кольцо через <code>⌥ + ⌘</code>. Все 55+ инструментов работают 100% локально.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="https://github.com/mastermoskva/RingoRing/releases/download/v1.0.0/RingoRing.dmg">⬇ Скачать RingoRing.dmg (v1.0.0)</a>
-        <a class="btn btn-secondary" href="https://github.com/mastermoskva/RingoRing" target="_blank" rel="noopener">Исходный код на GitHub</a>
-        <a class="btn btn-secondary" href="https://github.com/mastermoskva/RingoRing/releases/download/v1.0.0/RingoRing_Presentation.pdf" target="_blank" rel="noopener">📄 Презентация (PDF)</a>
-      </div>
-
-      <div class="metrics">
-        <div class="metric">
-          <div class="metric-val amber">55+</div>
-          <div class="metric-lbl">локальных инструментов</div>
-        </div>
-        <div class="metric">
-          <div class="metric-val green">0.0%</div>
-          <div class="metric-lbl">CPU и 0 wakeups в простое</div>
-        </div>
-        <div class="metric">
-          <div class="metric-val">0</div>
-          <div class="metric-lbl">внешних зависимостей</div>
-        </div>
-        <div class="metric">
-          <div class="metric-val">16/16</div>
-          <div class="metric-lbl">тестов на реальных файлах</div>
-        </div>
-      </div>
-
-      <div class="hero-stage" id="preview">
-        <div class="stage-tabs" role="tablist">
-          <button class="tab-btn active" data-src="assets/starter_ring.png" data-cap="Стартовое кольцо (⌥ + ⌘) в стиле «Жидкое» — параметрический контур на едином Canvas">Стартовое кольцо</button>
-          <button class="tab-btn" data-src="assets/styles_grid.png" data-cap="5 визуальных стилей оформления: Кольцо, Соляр, Стекло, Жидкое и Моно">5 стилей</button>
-          <button class="tab-btn" data-src="assets/materials_grid.png" data-cap="3 материала подложки на базе NSVisualEffectView: Прозрачное, Матовое и Плотное">3 материала</button>
-          <button class="tab-btn" data-src="assets/accents_grid.png" data-cap="Пресеты акцентов (Белый, Шампань, Янтарь, Лёд) + произвольный ColorPicker">Акценты</button>
-          <button class="tab-btn" data-src="assets/video_compress_card.png" data-cap="Сжатие видео с живым прогнозом размера и QuickTime-совместимым HEVC (hvc1)">Сжатие видео</button>
-          <button class="tab-btn" data-src="assets/clipboard_window.png" data-cap="История буфера обмена с поиском, фильтрами, избранным и очередью вставки">Буфер обмена</button>
-          <button class="tab-btn" data-src="assets/customizer_window.png" data-cap="Конструктор колец — переназначайте любой сектор на инструменты, приложения, хоткеи или сайты">Конструктор</button>
-        </div>
-        <div class="stage-img-wrap">
-          <img id="stageImg" src="assets/starter_ring.png" alt="Скриншот RingoRing" />
-          <p id="stageCap" class="stage-caption">Стартовое кольцо (⌥ + ⌘) в стиле «Жидкое» — параметрический контур на едином Canvas</p>
-        </div>
-      </div>
+      <a class="repo-pill" href="https://github.com/mastermoskva/RingoRing" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+        </svg>
+        GitHub
+      </a>
     </header>
 
-    <section id="rings">
-      <div class="section-head">
-        <h2>6 контекстных колец под любой файл</h2>
-        <p>RingoRing автоматически распознаёт тип файла и подстраивает секторы под задачу, не перезаписывая оригиналы.</p>
-      </div>
+    <main>
+      <section class="hero">
+        <img class="app-icon" src="assets/AppMascot.png" alt="Логотип RingoRing" />
+        <h1>RingoRing</h1>
+        <p class="subtitle">
+          Нативное радиальное меню для macOS прямо под курсором. Потяните любой файл и нажмите <kbd>⌥ Option</kbd> — или откройте быстрые утилиты через <kbd>⌥</kbd> + <kbd>⌘</kbd>.
+        </p>
 
-      <div class="grid-3">
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/mastermoskva/RingoRing/releases/download/v1.0.0/RingoRing.dmg">
+            Скачать для macOS (.dmg)
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/mastermoskva/RingoRing" target="_blank" rel="noopener">
+            Исходный код на GitHub
+          </a>
+        </div>
+
+        <p class="meta">macOS 14+ · v1.0.0 · 4 МБ · Swift / SwiftUI · Без сторонних зависимостей</p>
+      </section>
+
+      <section class="demo-section" aria-label="Видеодемонстрация">
+        <div class="video-frame">
+          <video autoplay muted loop playsinline controls preload="metadata" poster="assets/demo_poster.jpg">
+            <source src="assets/demo.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <p class="demo-caption">
+          Фрагмент демонстрации ·
+          <a href="https://github.com/mastermoskva/RingoRing/releases/download/v1.0.0/RingoRing_Promo.mp4" target="_blank" rel="noopener">Полное видео (1080p 60fps)</a> ·
+          <a href="https://github.com/mastermoskva/RingoRing/releases/download/v1.0.0/RingoRing_Presentation.pdf" target="_blank" rel="noopener">Презентация PDF</a>
+        </p>
+      </section>
+
+      <section class="highlights" aria-label="Основные возможности">
         <article class="card">
-          <span class="card-badge green">⌥ + ⌘</span>
-          <h3>Быстрые утилиты Mac</h3>
-          <p>Системные инструменты в любой точке экрана.</p>
-          <ul>
-            <li>Буфер обмена + Paste Queue</li>
-            <li>Свободно перемещаемый плеер музыки + тексты LRCLIB</li>
-            <li>Не спать (обычный и с закрытой крышкой + автосон)</li>
-            <li>Режим фокуса и Чистка клавиатуры</li>
-          </ul>
+          <div class="card-kicker">Файл + ⌥ Option</div>
+          <h2>Фото, видео, аудио и PDF</h2>
+          <p>Сжатие с прогнозом веса, конвертация, обрезка, ускорение, локальный OCR, удаление фона и автоблюр личных данных.</p>
         </article>
 
         <article class="card">
-          <span class="card-badge">Фото + ⌥</span>
-          <h3>Фото и приватность</h3>
-          <p>Обработка через CoreImage и Apple Vision.</p>
-          <ul>
-            <li>Поделиться безопасно: автоблюр лиц, ФИО, телефонов и карт (Луна)</li>
-            <li>Удаление и замена фона на устройстве</li>
-            <li>Сжатие под целевой вес + конвертация (HEIC/WebP/PDF)</li>
-            <li>Кадрирование с EXIF, аннотации, коллаж, QR-сканер</li>
-          </ul>
+          <div class="card-kicker lime">⌥ Option + ⌘ Command</div>
+          <h2>Утилиты на каждый день</h2>
+          <p>История буфера обмена, полка файлов поверх окон, плавающий плеер музыки с текстами, режим фокуса, чистка клавиш и «Не спать».</p>
         </article>
 
         <article class="card">
-          <span class="card-badge ice">Видео + ⌥</span>
-          <h3>Видео-комбайн</h3>
-          <p>Нативный AVFoundation + ускоренный ffmpeg-пайплайн.</p>
-          <ul>
-            <li>Сжатие HEVC (<code>hvc1</code>) и H.264 — 100% QuickTime</li>
-            <li>Ускорение <code>0.25×–4×</code> без бага Apple Slo-Mo</li>
-            <li>Обрезка, разделение, склейка, кадрирование</li>
-            <li>Конвертация в GIF, стоп-кадр, удаление/извлечение звука</li>
-          </ul>
+          <div class="card-kicker">100% локально</div>
+          <h2>Нативно и без нагрузки</h2>
+          <p>Написано с нуля на Swift, SwiftUI и AppKit. 5 стилей кольца, 0.0% CPU в простое, оригиналы файлов никогда не перезаписываются.</p>
         </article>
+      </section>
+    </main>
 
-        <article class="card">
-          <span class="card-badge ice">Аудио + ⌥</span>
-          <h3>Работа со звуком</h3>
-          <p>Быстрые операции без запуска тяжёлых DAW.</p>
-          <ul>
-            <li>Конвертация M4A, WAV, AIFF, FLAC</li>
-            <li>Обрезка с визуализацией вейвформы</li>
-            <li>Смена темпа с сохранением тональности</li>
-            <li>Сжатие по битрейту, разделение и склейка</li>
-          </ul>
-        </article>
-
-        <article class="card">
-          <span class="card-badge">PDF + ⌥</span>
-          <h3>PDF и локальный OCR</h3>
-          <p>Полный цикл работы с документами на PDFKit + Vision.</p>
-          <ul>
-            <li>Подпись от руки, текст, дата и галочки ✓</li>
-            <li>Локальный OCR (невидимый текстовый слой RU/EN)</li>
-            <li>Сжатие с прогнозом веса, пароль, нумерация</li>
-            <li>Склейка, разбиение, порядок страниц, экспорт в DOCX/PNG</li>
-          </ul>
-        </article>
-
-        <article class="card">
-          <span class="card-badge green">Файлы + ⌥</span>
-          <h3>Файлы, папки и .app</h3>
-          <p>Умная организация и быстрый обмен файлами.</p>
-          <ul>
-            <li>Полка файлов поверх всех окон (<code>Float</code> + Quick Look)</li>
-            <li>Порядок в папке с предпросмотром и отменой Undo</li>
-            <li>Деинсталлятор приложений с очисткой <code>~/Library</code></li>
-            <li>AirDrop, ZIP, SHA-256, Терминал, Move/Copy + Undo</li>
-          </ul>
-        </article>
+    <footer>
+      <span>RingoRing · Сделано для macOS · MIT License</span>
+      <div class="footer-links">
+        <a href="https://github.com/mastermoskva/RingoRing" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/mastermoskva/RingoRing/releases/tag/v1.0.0" target="_blank" rel="noopener">Релиз v1.0.0</a>
+        <a href="https://github.com/mastermoskva/RingoRing/releases/download/v1.0.0/RingoRing_Presentation.pdf" target="_blank" rel="noopener">Презентация</a>
       </div>
-    </section>
-
-    <section id="engineering">
-      <div class="section-head">
-        <h2>Инженерные детали под капотом</h2>
-        <p>Ключевые архитектурные решения, профилирование и оптимизации для реального использования на MacBook.</p>
-      </div>
-
-      <div class="eng-box">
-        <div class="eng-row">
-          <div class="eng-title">0.0% CPU в простое</div>
-          <div class="eng-desc">Событийный перехват <code>CGEventTap</code> + <code>NSEvent</code> с нулём постоянных таймеров в фоне и kernel coalescing (<code>tolerance</code>). Подтверждено замером <code>top</code>: <code>0.0% CPU</code>, <code>0 IDLEW</code>, <code>0.0 Energy Impact</code>.</div>
-        </div>
-        <div class="eng-row">
-          <div class="eng-title">0.05 мс на звук наведения</div>
-          <div class="eng-desc">Фоновый <code>AVAudioEngine</code> + предзагруженные <code>AVAudioPCMBuffer</code> полностью разгружают главный поток и <code>CoreDrag</code> (устранён 626 мс фриз <code>NSSound</code>) и автоматически останавливаются через 2.5с простоя.</div>
-        </div>
-        <div class="eng-row">
-          <div class="eng-title">Плавная геометрия 120 Гц</div>
-          <div class="eng-desc">Стиль «Жидкое» рендерится на едином <code>Animatable Canvas</code> с угловым гистерезисом, кратчайшей развёрткой угла и 65 мс буфером прохода через центр. Плавающие виджеты используют нативный AppKit drag без лагов SwiftUI.</div>
-        </div>
-        <div class="eng-row">
-          <div class="eng-title">Надёжный медиапайплайн</div>
-          <div class="eng-desc">Параллельное дренирование <code>stdout</code>/<code>stderr</code> устраняет 64 КБ POSIX pipe deadlock; сжатие пишет <code>-tag:v hvc1</code> и <code>yuv420p</code> для QuickTime; ускорение фиксирует <code>&le; 60 fps CFR</code>, исключая Apple Slo-Mo.</div>
-        </div>
-        <div class="eng-row">
-          <div class="eng-title">Безопасный Keep Awake</div>
-          <div class="eng-desc">Обычный режим работает через <code>IOPMAssertion</code> + <code>caffeinate -w &lt;PID&gt;</code>; режим закрытой крышки запускает изолированный root-watchdog (<code>pmset -a disablesleep</code>) с гарантированным автосбросом без повторного пароля.</div>
-        </div>
-      </div>
-    </section>
-
-    <section id="download">
-      <div class="section-head">
-        <h2>Релиз и материалы проекта</h2>
-        <p>Готовый установщик macOS, презентация всех функций и промо-ролик доступны в GitHub Releases.</p>
-      </div>
-
-      <div class="deliverables">
-        <div class="deliv-card">
-          <div>
-            <h3>📦 RingoRing.dmg</h3>
-            <p>Готовая релизная сборка <code>v1.0.0</code> для macOS 14+. Перетащите приложение в «Программы» и выдайте доступ Accessibility.</p>
-          </div>
-          <a class="btn btn-primary" href="https://github.com/mastermoskva/RingoRing/releases/download/v1.0.0/RingoRing.dmg">Скачать DMG (4 МБ)</a>
-        </div>
-
-        <div class="deliv-card">
-          <div>
-            <h3>🎬 Промо-видео (1080p 60fps)</h3>
-            <p>36-секундный motion-ролик в стиле Apple с демонстрацией всех 5 стилей кольца, редакторов и синтезированным саунд-дизайном.</p>
-          </div>
-          <a class="btn btn-secondary" href="https://github.com/mastermoskva/RingoRing/releases/download/v1.0.0/RingoRing_Promo.mp4" target="_blank" rel="noopener">Смотреть / Скачать MP4</a>
-        </div>
-
-        <div class="deliv-card">
-          <div>
-            <h3>📄 Презентация (12 слайдов)</h3>
-            <p>Подробная PDF-презентация в стиле Apple Keynote с разбором всех 6 колец, 55+ функций и архитектуры приложения.</p>
-          </div>
-          <a class="btn btn-secondary" href="https://github.com/mastermoskva/RingoRing/releases/download/v1.0.0/RingoRing_Presentation.pdf" target="_blank" rel="noopener">Открыть PDF</a>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container">
-      RingoRing · Разработано с нуля на Swift / SwiftUI / AppKit ·
-      <a href="https://github.com/mastermoskva/RingoRing" target="_blank" rel="noopener">github.com/mastermoskva/RingoRing</a> · MIT License
-    </div>
-  </footer>
-
-  <script>
-    const buttons = document.querySelectorAll('.tab-btn');
-    const img = document.getElementById('stageImg');
-    const cap = document.getElementById('stageCap');
-    buttons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        buttons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        img.src = btn.dataset.src;
-        cap.textContent = btn.dataset.cap;
-      });
-    });
-  </script>
+    </footer>
+  </div>
 </body>
 </html>
