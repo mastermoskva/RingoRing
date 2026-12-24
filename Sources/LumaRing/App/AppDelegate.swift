@@ -354,7 +354,7 @@ enum UIPreviewRenderer {
         .frame(width: 460, height: 420)
         savePNG(starterView, to: dirURL.appendingPathComponent("starter_ring.png"))
 
-        // 5. Clipboard window preview with sample items
+        // 5. Clipboard window preview with sample items (rendered via real AppKit window so ScrollView/TextField/Buttons work natively!)
         let demoClip = ClipboardManager(customDirectory: FileManager.default.temporaryDirectory.appendingPathComponent("luma_demo_clip_\(UUID().uuidString)"))
         demoClip.items = [
             ClipboardItem(kind: .image, title: "горы.jpg", sourceAppName: "Фото", isStarred: true),
@@ -362,19 +362,98 @@ enum UIPreviewRenderer {
             ClipboardItem(kind: .file, title: "договор.pdf", filePath: "/tmp/contract.pdf", sourceAppName: "Finder", isStarred: false),
             ClipboardItem(kind: .link, title: "https://ringoring.app", textContent: "https://ringoring.app", sourceAppName: "Safari", isStarred: true)
         ]
-        savePNG(ClipboardWindowView(manager: demoClip, onClose: {}).environment(\.colorScheme, .light), to: dirURL.appendingPathComponent("clipboard_window.png"))
+        saveAppKitWindowPNG(
+            ClipboardWindowView(manager: demoClip, onClose: {})
+                .background(Color(NSColor.windowBackgroundColor))
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.white.opacity(0.14), lineWidth: 1))
+                .padding(14)
+                .frame(width: 438, height: 498)
+                .background(Color(red: 0.055, green: 0.06, blue: 0.075)),
+            size: CGSize(width: 438, height: 498),
+            appearance: .darkAqua,
+            to: dirURL.appendingPathComponent("clipboard_window.png")
+        )
 
-        // 6. Video Compress card preview
+        // 6. Video Compress card preview (rendered via real AppKit window so Pickers/Toggles/Buttons work natively!)
         let demoMeta = VideoMetadata(url: URL(fileURLWithPath: "/tmp/daisies.mov"), width: 3840, height: 2160, duration: 48, fileSize: 1_200_000_000, thumbnail: nil)
-        savePNG(VideoCompressView(url: demoMeta.url, previewMetadata: demoMeta, onClose: {}).environment(\.colorScheme, .light), to: dirURL.appendingPathComponent("video_compress_card.png"))
+        saveAppKitWindowPNG(
+            VideoCompressView(url: demoMeta.url, previewMetadata: demoMeta, onClose: {})
+                .background(Color(NSColor.windowBackgroundColor))
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.white.opacity(0.14), lineWidth: 1))
+                .padding(14)
+                .frame(width: 478, height: 374)
+                .background(Color(red: 0.055, green: 0.06, blue: 0.075)),
+            size: CGSize(width: 478, height: 374),
+            appearance: .darkAqua,
+            to: dirURL.appendingPathComponent("video_compress_card.png")
+        )
 
-        // 7. Ring Customizer preview
-        savePNG(
+        // 7. Ring Customizer preview (rendered via real AppKit window so TextField/Buttons/Lists work natively!)
+        saveAppKitWindowPNG(
             RingCustomizerView(appState: AppState.shared, useOfflineMaterialFallback: true)
                 .frame(width: 780, height: 500)
-                .background(Color(NSColor.windowBackgroundColor)),
+                .background(Color(NSColor.windowBackgroundColor))
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.white.opacity(0.14), lineWidth: 1))
+                .padding(14)
+                .background(Color(red: 0.055, green: 0.06, blue: 0.075)),
+            size: CGSize(width: 808, height: 528),
+            appearance: .darkAqua,
             to: dirURL.appendingPathComponent("customizer_window.png")
         )
+    }
+
+    private static func saveAppKitWindowPNG<V: View>(_ view: V, size: CGSize, appearance: NSAppearance.Name, to url: URL) {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+
+        let window = NSWindow(
+            contentRect: NSRect(origin: CGPoint(x: -4000, y: -4000), size: size),
+            styleMask: [.borderless],
+            backing: .buffered,
+            defer: false
+        )
+        window.appearance = NSAppearance(named: appearance)
+        window.isOpaque = true
+        window.backgroundColor = NSColor(red: 0.055, green: 0.06, blue: 0.075, alpha: 1.0)
+
+        let hosting = NSHostingView(rootView: view.environment(\.colorScheme, appearance == .darkAqua ? .dark : .light))
+        hosting.frame = NSRect(origin: .zero, size: size)
+        hosting.wantsLayer = true
+        hosting.appearance = window.appearance
+        window.contentView = hosting
+
+        window.orderBack(nil)
+        window.layoutIfNeeded()
+        hosting.layoutSubtreeIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.25))
+        hosting.layoutSubtreeIfNeeded()
+        hosting.displayIfNeeded()
+
+        let scale = 2
+        let pixW = Int(size.width) * scale
+        let pixH = Int(size.height) * scale
+        if let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil,
+            pixelsWide: pixW,
+            pixelsHigh: pixH,
+            bitsPerSample: 8,
+            samplesPerPixel: 4,
+            hasAlpha: true,
+            isPlanar: false,
+            colorSpaceName: .deviceRGB,
+            bytesPerRow: 0,
+            bitsPerPixel: 0
+        ) {
+            rep.size = size
+            hosting.cacheDisplay(in: hosting.bounds, to: rep)
+            if let png = rep.representation(using: .png, properties: [:]) {
+                try? png.write(to: url)
+            }
+        }
+        window.orderOut(nil)
     }
 
     private static func savePNG<V: View>(_ view: V, to url: URL) {
